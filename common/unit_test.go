@@ -7,14 +7,17 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"path/filepath"
 	"testing"
 
 	"github.com/gin-gonic/gin"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestConnectingDatabase(t *testing.T) {
 	asserts := assert.New(t)
+	t.Setenv("DB_PATH", filepath.Join(t.TempDir(), "gorm.db"))
 	db := Init()
 	dbPath := GetDBPath()
 	// Test create & close DB
@@ -29,16 +32,14 @@ func TestConnectingDatabase(t *testing.T) {
 	sqlDB, err = connection.DB()
 	asserts.NoError(err, "Should get sql.DB")
 	asserts.NoError(sqlDB.Ping(), "Db should be able to ping")
-	sqlDB.Close()
+	require.NoError(t, sqlDB.Close())
 
-	// Test DB exceptions
-	os.Chmod(dbPath, 0000)
+	// An existing directory cannot be opened as a SQLite database file.
+	t.Setenv("DB_PATH", t.TempDir())
 	db = Init()
 	sqlDB, err = db.DB()
-	asserts.NoError(err, "Should get sql.DB")
+	require.NoError(t, err, "Should get sql.DB")
 	asserts.Error(sqlDB.Ping(), "Db should not be able to ping")
-	sqlDB.Close()
-	os.Chmod(dbPath, 0644)
 }
 
 func TestConnectingTestDatabase(t *testing.T) {

@@ -51,13 +51,13 @@ func main() {
 
 	articles.ArticlesRegister(v1.Group("/articles"))
 
-	testAuth := r.Group("/api/ping")
-
-	testAuth.GET("/", func(c *gin.Context) {
+	ping := func(c *gin.Context) {
 		c.JSON(200, gin.H{
 			"message": "pong",
 		})
-	})
+	}
+	r.GET("/api/ping", ping)
+	r.GET("/api/ping/", ping)
 
 	// Get port from environment variable or use default
 	port := os.Getenv("PORT")

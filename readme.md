@@ -51,7 +51,7 @@ go tool cover -func=coverage.out
 | [golang-jwt/jwt/v5](https://github.com/golang-jwt/jwt) | v5.2.1 | 2024-06 | None; v5.3 only bumps Go version requirement |
 | [go-playground/validator/v10](https://github.com/go-playground/validator) | v10.24.0 | 2024-12 | None; v10.30+ requires Go 1.24 |
 | [golang.org/x/crypto](https://pkg.go.dev/golang.org/x/crypto) | v0.32.0 | 2025-01 | None; keep updated for security fixes |
-| [gorm.io/driver/sqlite](https://github.com/go-gorm/sqlite) | v1.5.7 | 2024-09 | None; requires cgo; use glebarez/sqlite for pure Go |
+| [glebarez/sqlite](https://github.com/glebarez/sqlite) | v1.11.0 | 2024-03 | Pure-Go SQLite driver for GORM |
 | [gosimple/slug](https://github.com/gosimple/slug) | v1.15.0 | 2024-12 | None |
 | [stretchr/testify](https://github.com/stretchr/testify) | v1.10.0 | 2024-10 | None; v2 still in development |
 
@@ -78,7 +78,7 @@ go tool cover -func=coverage.out
 
 ## Install Golang
 
-Make sure you have Go 1.21 or higher installed.
+Make sure you have Go 1.21 or higher installed. The SQLite driver builds without a C compiler.
 
 https://golang.org/doc/install
 
@@ -117,12 +117,24 @@ go mod tidy
 ```
 
 ## Run the Server
-```bash
-# Using default port 8080
-go run hello.go
+From the project root, run `go run .` in PowerShell or Bash. Leave that terminal open while using the API. Press Ctrl+C to stop the server.
 
-# Using custom port
-PORT=3000 go run hello.go
+- Open `http://localhost:8080/api/ping` in your browser to check that the server answers with `{"message":"pong"}`.
+- Open `http://localhost:8080/api/articles` to see the article list as JSON. A fresh database starts with an empty list.
+
+This repository provides a JSON API. Use an API client for requests such as registering an account or publishing an article, or connect a separate RealWorld frontend for a graphical interface.
+
+To use a custom port in PowerShell, run:
+
+```powershell
+$env:PORT = '3000'
+go run .
+```
+
+In Bash, run:
+
+```bash
+PORT=3000 go run .
 ```
 
 ## Testing
